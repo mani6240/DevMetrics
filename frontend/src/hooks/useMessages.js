@@ -5,6 +5,38 @@ import { io } from 'socket.io-client';
 
 let socket = null;
 
+const trimTrailingSlash = (value = '') => value.replace(/\/+$/, '');
+
+const getOriginFromApiUrl = (apiUrl = '') => {
+  if (!apiUrl) {
+    return '';
+  }
+
+  try {
+    if (typeof window !== 'undefined') {
+      return new URL(apiUrl, window.location.origin).origin;
+    }
+
+    return new URL(apiUrl).origin;
+  } catch {
+    return '';
+  }
+};
+
+const resolveSocketUrl = () => {
+  const explicitSocketUrl = trimTrailingSlash(import.meta.env.VITE_SOCKET_URL || '');
+  if (explicitSocketUrl) {
+    return explicitSocketUrl;
+  }
+
+  const apiOrigin = getOriginFromApiUrl(import.meta.env.VITE_API_URL || '');
+  if (apiOrigin) {
+    return apiOrigin;
+  }
+
+  return 'http://localhost:5000';
+};
+
 export const useMessages = () => {
   const { user } = useAuth();
   const [conversations, setConversations] = useState([]);
@@ -19,7 +51,7 @@ export const useMessages = () => {
     if (!user) return;
 
     if (!socket) {
-      socket = io(import.meta.env.VITE_API_URL || 'http://localhost:5000', {
+      socket = io(resolveSocketUrl(), {
         auth: {
           token: localStorage.getItem('token')
         }

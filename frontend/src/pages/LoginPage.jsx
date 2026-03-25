@@ -4,12 +4,13 @@ import Button from "../components/common/Button";
 import Card from "../components/common/Card";
 import { useAuth } from "../hooks/useAuth";
 import { loginUser } from "../services/authService";
+import { getClientAppUrl } from "../utils/clientUrl";
 import { setAuthFlash } from "../utils/authFlash";
 import { validateLoginForm } from "../utils/authValidation";
 
 export default function LoginPage() {
   const apiUrl = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
-  const clientOrigin = typeof window !== "undefined" ? window.location.origin : "";
+  const clientOrigin = getClientAppUrl();
   const { persistAuth } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();

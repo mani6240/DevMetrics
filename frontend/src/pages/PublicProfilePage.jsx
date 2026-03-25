@@ -6,6 +6,7 @@ import Card from "../components/common/Card";
 import DeveloperProfileCard from "../components/profile/DeveloperProfileCard";
 import { usePublicProfileSummary } from "../hooks/useProfileSummary";
 import { useAuth } from "../hooks/useAuth";
+import { getClientAppUrl } from "../utils/clientUrl";
 
 const buildPublicHighlights = (summary) => {
   const metrics = summary?.metrics || {};
@@ -79,7 +80,7 @@ export default function PublicProfilePage() {
   const featuredRepositories = summary.featuredRepositories || [];
   const publicHighlights = buildPublicHighlights(summary);
   const publicProfileUrl =
-    typeof window !== "undefined" ? `${window.location.origin}/u/${summary.user.username}` : `/u/${summary.user.username}`;
+    typeof window !== "undefined" ? new URL(`u/${summary.user.username}`, getClientAppUrl()).toString() : `/u/${summary.user.username}`;
 
   const handleCopyLink = async () => {
     try {

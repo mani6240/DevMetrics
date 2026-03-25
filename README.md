@@ -56,6 +56,60 @@ CLIENT_URL=http://localhost:5173
 
 Use `http://localhost:5173` as the authorized JavaScript origin and `http://localhost:5000/api/auth/google/callback` as the authorized redirect URI for local development.
 
+## Production Deploy (GitHub Pages + Render)
+
+### Frontend (GitHub Pages)
+
+- The frontend deploy workflow is `.github/workflows/deploy-frontend.yml`.
+- It builds from `main` and publishes `frontend/dist` to GitHub Pages.
+- SPA fallback is enabled by publishing `404.html` as a copy of `index.html`.
+
+Set one of the following in GitHub repository settings for Actions:
+
+- `VITE_API_URL` as either a repository variable or secret, for example: `https://<render-service>.onrender.com/api`
+- Optional `VITE_SOCKET_URL` as variable or secret, for example: `https://<render-service>.onrender.com`
+- If `VITE_SOCKET_URL` is not set, it is derived automatically from `VITE_API_URL`.
+
+Frontend app URL for this repository:
+
+- `https://mani6240.github.io/DevMetric/`
+
+### Backend (Render)
+
+- Use `render.yaml` from repo root to create the backend web service.
+- Service root directory is `backend`.
+- Health endpoint is `GET /api/health`.
+
+Set these environment variables on Render:
+
+```env
+PORT=10000
+MONGODB_URI=mongodb+srv://<user>:<password>@<cluster>/<db>?retryWrites=true&w=majority
+JWT_SECRET=<strong-random-secret>
+CLIENT_URL=https://mani6240.github.io/DevMetric/
+
+GITHUB_CLIENT_ID=<github-client-id>
+GITHUB_CLIENT_SECRET=<github-client-secret>
+GITHUB_REDIRECT_URI=https://<render-service>.onrender.com/api/auth/github/callback
+
+GOOGLE_CLIENT_ID=<google-client-id>
+GOOGLE_CLIENT_SECRET=<google-client-secret>
+GOOGLE_REDIRECT_URI=https://<render-service>.onrender.com/api/auth/google/callback
+
+USE_S3=true
+AWS_REGION=us-east-1
+AWS_ACCESS_KEY_ID=<aws-access-key-id>
+AWS_SECRET_ACCESS_KEY=<aws-secret-access-key>
+S3_BUCKET=<s3-bucket-name>
+BACKEND_URL=https://<render-service>.onrender.com
+```
+
+OAuth provider console values for production:
+
+- GitHub callback URL: `https://<render-service>.onrender.com/api/auth/github/callback`
+- Google authorized JavaScript origin: `https://mani6240.github.io`
+- Google authorized redirect URI: `https://<render-service>.onrender.com/api/auth/google/callback`
+
 ## Core Modules
 
 - GitHub OAuth integration

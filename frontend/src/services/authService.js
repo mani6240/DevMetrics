@@ -1,6 +1,5 @@
 import apiClient from "./apiClient";
-
-const getClientOrigin = () => (typeof window !== "undefined" ? window.location.origin : "");
+import { getClientAppUrl } from "../utils/clientUrl";
 
 export const registerUser = async (payload) => {
   const { data } = await apiClient.post("/auth/register", payload);
@@ -14,7 +13,7 @@ export const loginUser = async (payload) => {
 
 export const createGithubConnectUrl = async () => {
   const { data } = await apiClient.post("/auth/github/connect-url", {
-    clientOrigin: getClientOrigin()
+    clientOrigin: getClientAppUrl()
   });
   return data.data.url;
 };

@@ -5,27 +5,56 @@ on:
     branches:
       - main
 
+permissions:
+  contents: write
+
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
+    env:
+      VITE_API_URL: ${{ vars.VITE_API_URL }}
+      VITE_API_URL_SECRET: ${{ secrets.VITE_API_URL }}
+      VITE_SOCKET_URL: ${{ vars.VITE_SOCKET_URL }}
+      VITE_SOCKET_URL_SECRET: ${{ secrets.VITE_SOCKET_URL }}
     steps:
-      - name: Checkout 🛎️
+      - name: Checkout
         uses: actions/checkout@v3
 
       - name: Setup Node.js
         uses: actions/setup-node@v3
         with:
-          node-version: '20'
+          node-version: "20"
 
-      - name: Install Dependencies 📦
+      - name: Install Dependencies
         run: npm install
         working-directory: ./frontend
 
-      - name: Build 🏗️
+      - name: Resolve Frontend Env
+        shell: bash
+        run: |
+          API_URL="${VITE_API_URL:-$VITE_API_URL_SECRET}"
+          SOCKET_URL="${VITE_SOCKET_URL:-$VITE_SOCKET_URL_SECRET}"
+
+          if [ -z "$API_URL" ]; then
+            echo "Missing VITE_API_URL in GitHub Variables or Secrets."
+            exit 1
+          fi
+
+          if [ -z "$SOCKET_URL" ]; then
+            SOCKET_URL="$(echo "$API_URL" | sed 's#/api/*$##')"
+          fi
+
+          echo "VITE_API_URL=$API_URL" >> "$GITHUB_ENV"
+          echo "VITE_SOCKET_URL=$SOCKET_URL" >> "$GITHUB_ENV"
+
+      - name: Build
         run: npm run build
         working-directory: ./frontend
 
-      - name: Deploy 🚀
+      - name: Add SPA Fallback
+        run: cp ./frontend/dist/index.html ./frontend/dist/404.html
+
+      - name: Deploy
         uses: peaceiris/actions-gh-pages@v3
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}

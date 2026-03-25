@@ -4,6 +4,7 @@ import Button from "../components/common/Button";
 import Card from "../components/common/Card";
 import { useAuth } from "../hooks/useAuth";
 import { registerUser } from "../services/authService";
+import { getClientAppUrl } from "../utils/clientUrl";
 import { setAuthFlash } from "../utils/authFlash";
 import { validateRegisterForm } from "../utils/authValidation";
 
@@ -19,7 +20,7 @@ const initialForm = {
 
 export default function RegisterPage() {
   const apiUrl = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
-  const clientOrigin = typeof window !== "undefined" ? window.location.origin : "";
+  const clientOrigin = getClientAppUrl();
   const { persistAuth } = useAuth();
   const navigate = useNavigate();
   const [form, setForm] = useState(initialForm);

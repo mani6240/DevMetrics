@@ -15,7 +15,7 @@ const startServer = () =>
     // Initialize Socket.io
     const io = new Server(httpServer, {
       cors: {
-        origin: env.clientUrl,
+        origin: env.clientOrigin,
         credentials: true
       }
     });

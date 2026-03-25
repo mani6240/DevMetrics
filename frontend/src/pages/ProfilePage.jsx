@@ -12,6 +12,7 @@ import ResumeATSEvaluator from "../components/profile/ResumeATSEvaluator";
 import { useAuth } from "../hooks/useAuth";
 import { useProfileSummary } from "../hooks/useProfileSummary";
 import { useResume } from "../hooks/useResume";
+import { getClientAppUrl } from "../utils/clientUrl";
 import { updateCurrentUserProfile, updateCurrentUserVisibility, uploadProfilePicture, deleteProfilePicture } from "../services/userService";
 
 const CAREER_GOAL_OPTIONS = [
@@ -214,7 +215,7 @@ export default function ProfilePage() {
 
   const publicProfileUrl =
     summary?.user?.username && typeof window !== "undefined"
-      ? `${window.location.origin}/u/${summary.user.username}`
+      ? new URL(`u/${summary.user.username}`, getClientAppUrl()).toString()
       : summary?.user?.username
         ? `/u/${summary.user.username}`
         : "";

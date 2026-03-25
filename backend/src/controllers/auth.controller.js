@@ -20,15 +20,40 @@ const buildAuthState = (payload) =>
   });
 
 const localhostClientOriginPattern = /^https?:\/\/(localhost|127\.0\.0\.1):\d+$/i;
+const configuredClientUrl = (() => {
+  try {
+    return new URL(env.clientUrl);
+  } catch {
+    return null;
+  }
+})();
 
 const resolveClientOrigin = (candidate) => {
   if (!candidate) {
     return env.clientUrl;
   }
 
-  return candidate === env.clientUrl || localhostClientOriginPattern.test(candidate)
-    ? candidate
-    : env.clientUrl;
+  try {
+    const candidateUrl = new URL(candidate);
+    const isConfiguredOrigin = configuredClientUrl ? candidateUrl.origin === configuredClientUrl.origin : false;
+    const isLocalhostOrigin = localhostClientOriginPattern.test(candidateUrl.origin);
+
+    if (!isConfiguredOrigin && !isLocalhostOrigin) {
+      return env.clientUrl;
+    }
+
+    candidateUrl.search = "";
+    candidateUrl.hash = "";
+    candidateUrl.pathname = candidateUrl.pathname && candidateUrl.pathname !== "/" ? candidateUrl.pathname : "/";
+
+    if (!candidateUrl.pathname.endsWith("/")) {
+      candidateUrl.pathname = `${candidateUrl.pathname}/`;
+    }
+
+    return candidateUrl.toString();
+  } catch {
+    return env.clientUrl;
+  }
 };
 
 const ensureDatabaseAvailable = (res) => {
@@ -105,7 +130,7 @@ const sanitizeUser = (user) => ({
 });
 
 const buildClientAuthRedirect = (params = {}, clientOrigin = env.clientUrl) => {
-  const redirectUrl = new URL("/auth/callback", resolveClientOrigin(clientOrigin));
+  const redirectUrl = new URL("auth/callback", resolveClientOrigin(clientOrigin));
 
   Object.entries(params).forEach(([key, value]) => {
     if (value !== undefined && value !== null && value !== "") {

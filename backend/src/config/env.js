@@ -5,14 +5,26 @@ import { fileURLToPath } from "url";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const envPath = path.resolve(__dirname, "../../.env");
+const defaultClientUrl = "http://localhost:5173";
 
 dotenv.config({ path: envPath });
+
+const toClientOrigin = (value, fallback = defaultClientUrl) => {
+  try {
+    return new URL(value).origin;
+  } catch {
+    return new URL(fallback).origin;
+  }
+};
+
+const clientUrl = process.env.CLIENT_URL || defaultClientUrl;
 
 export const env = {
   port: process.env.PORT || 5000,
   mongodbUri: process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/devmetrics",
   mongodbServerSelectionTimeoutMs: Number(process.env.MONGODB_SERVER_SELECTION_TIMEOUT_MS || 5000),
-  clientUrl: process.env.CLIENT_URL || "http://localhost:5173",
+  clientUrl,
+  clientOrigin: toClientOrigin(clientUrl),
   jwtSecret: process.env.JWT_SECRET || "devmetrics-secret",
   githubClientId: process.env.GITHUB_CLIENT_ID || "",
   githubClientSecret: process.env.GITHUB_CLIENT_SECRET || "",

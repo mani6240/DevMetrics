@@ -21,7 +21,7 @@ import usersRoutes from "./routes/users.routes.js";
 export const app = express();
 
 const localhostOriginPattern = /^https?:\/\/(localhost|127\.0\.0\.1):\d+$/i;
-const allowedOrigins = new Set([env.clientUrl]);
+const allowedOrigins = new Set([env.clientOrigin]);
 
 const isAllowedOrigin = (origin) =>
   !origin || allowedOrigins.has(origin) || localhostOriginPattern.test(origin);

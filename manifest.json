@@ -1,0 +1,23 @@
+{
+  "name": "DevMetrics",
+  "short_name": "DevMetrics",
+  "description": "Build your professional developer profile from GitHub. Analytics, skill detection, recruiter outreach, and more.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    }
+  ]
+}

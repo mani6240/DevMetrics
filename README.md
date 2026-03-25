@@ -72,7 +72,7 @@ Set one of the following in GitHub repository settings for Actions:
 
 Frontend app URL for this repository:
 
-- `https://mani6240.github.io/DevMetric/`
+- `https://mani6240.github.io/DevMetrics/`
 
 ### Backend (Render)
 
@@ -86,7 +86,7 @@ Set these environment variables on Render:
 PORT=10000
 MONGODB_URI=mongodb+srv://<user>:<password>@<cluster>/<db>?retryWrites=true&w=majority
 JWT_SECRET=<strong-random-secret>
-CLIENT_URL=https://mani6240.github.io/DevMetric/
+CLIENT_URL=https://mani6240.github.io/DevMetrics/
 
 GITHUB_CLIENT_ID=<github-client-id>
 GITHUB_CLIENT_SECRET=<github-client-secret>
